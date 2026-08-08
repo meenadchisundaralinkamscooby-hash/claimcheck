@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claimcheck"
+version = "0.1.0"
+description = "Verify the numbers an LLM writes against the numbers it actually produced."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "ScoobyDMeen" }]
+keywords = [
+    "llm",
+    "hallucination",
+    "agents",
+    "agent-reliability",
+    "verification",
+    "evaluation",
+    "guardrails",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+
+# No runtime dependencies, deliberately. The check is deterministic and needs
+# no model at inference time, so the library stays importable anywhere.
+# The CLI reads TOML config via stdlib tomllib, which requires Python 3.11+;
+# the library itself works from 3.9.
+dependencies = []
+
+[project.scripts]
+claimcheck = "claimcheck.cli:main"
+
+[tool.setuptools]
+packages = ["claimcheck"]

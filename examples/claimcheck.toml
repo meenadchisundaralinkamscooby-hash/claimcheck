@@ -1,0 +1,52 @@
+# claimcheck config — backtest statistics in agent-written prose.
+#
+# Paths are resolved relative to this file, so the same config works from
+# any working directory (including a CI runner).
+
+accepted_file = "accepted.md"
+
+[extract]
+# Two independent stats in one segment signals a real assertion; a lone
+# number is usually prose ("we ran 3 experiments").
+min_fields = 2
+
+# Strategy labels look like MR_VOL_ATR_V1. Without an entity pattern every
+# claim lands as UNVERIFIABLE, because there is no name to look up.
+entity_pattern = "\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9.]+)+\\b"
+
+# ── fields ──────────────────────────────────────────────────────────────
+# Tolerances are absolute and deliberately loose enough to survive rounding
+# in prose ("about 52%") but tight enough to catch a fabricated improvement.
+
+[[field]]
+name = "total"
+pattern = "\\bn\\s*=\\s*(\\d+)|\\b(\\d{2,6})\\s+trades\\b"
+tolerance = 2
+
+[[field]]
+name = "win_rate"
+pattern = "\\bWR[\\s=:]*(\\d+(?:\\.\\d+)?)\\s*%|(\\d+(?:\\.\\d+)?)\\s*%\\s*WR|\\bwr\\s*=\\s*(0?\\.\\d+)"
+tolerance = 0.007
+scale = "percent_or_fraction"
+
+[[field]]
+name = "expectancy"
+pattern = "\\bexp(?:ectancy)?[\\s=:+]*([+-]?\\d+(?:\\.\\d+)?)"
+tolerance = 0.02
+
+[[field]]
+name = "profit_factor"
+pattern = "\\b(?:PF|profit_factor)[\\s=:]*(\\d+(?:\\.\\d+)?)"
+tolerance = 0.06
+
+# ── ground truth ────────────────────────────────────────────────────────
+# Two queries, one corpus: the agent's own experiment log plus the strategies
+# it proposed. Each query selects the name column first, then numeric fields.
+
+[[source]]
+type = "sqlite"
+path = "truth.db"
+queries = [
+  "SELECT label, total, win_rate, expectancy, profit_factor FROM experiments",
+  "SELECT name,  total, win_rate, expectancy, profit_factor FROM candidates",
+]
